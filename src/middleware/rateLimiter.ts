@@ -10,8 +10,7 @@ export function rateLimiter(options: RateLimiterOptions) {
       ? options.keyGenerator(req)
       : req.ip || "unknown";
 
-    const result = service.checkRateLimit(key, options.limit, options.windowMs);
-
+    const result = service.checkRateLimit(key, options);
     res.setHeader("X-RateLimit-Remaining", result.remaining.toString());
 
     if (!result.allowed) {

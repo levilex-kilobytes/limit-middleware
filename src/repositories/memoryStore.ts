@@ -1,21 +1,17 @@
-import type { FixedWindowRecord } from "../types";
+import type { FixedWindowRecord, TokenBucketRecord } from "../types";
 
 export class MemoryStore {
-  private store = new Map<string, FixedWindowRecord>();
+  private store = new Map<string, FixedWindowRecord | TokenBucketRecord>();
 
-  get(key: string): FixedWindowRecord | undefined {
+  get(key: string) {
     return this.store.get(key);
   }
 
-  set(key: string, record: FixedWindowRecord): void {
-    this.store.set(key, record);
+  set(key: string, value: FixedWindowRecord | TokenBucketRecord) {
+    this.store.set(key, value);
   }
 
-  delete(key: string): void {
-    this.store.delete(key);
-  }
-
-  clear(): void {
+  clear() {
     this.store.clear();
   }
 }

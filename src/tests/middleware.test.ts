@@ -9,6 +9,7 @@ describe("Rate Limiter Middleware", () => {
       const response = await request(app).get("/");
 
       expect(response.status).toBe(200);
+      expect(response.headers["x-ratelimit-remaining"]).toBeDefined();
     }
   });
 
@@ -23,5 +24,7 @@ describe("Rate Limiter Middleware", () => {
     expect(response.body).toEqual({
       message: "Too Many Requests",
     });
+    expect(response.headers["retry-after"]).toBeDefined();
+    expect(response.headers["x-ratelimit-remaining"]).toBe("0");
   });
 });

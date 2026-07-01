@@ -1,11 +1,4 @@
-import type { FixedWindowRecord } from "../types";
-
-export interface FixedWindowResult {
-  allowed: boolean;
-  remaining: number;
-  retryAfter: number;
-  record: FixedWindowRecord;
-}
+import type { FixedWindowRecord, FixedWindowResult } from "../types";
 
 export function fixedWindow(
   record: FixedWindowRecord | undefined,

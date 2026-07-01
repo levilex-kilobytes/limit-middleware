@@ -13,5 +13,7 @@ export interface FixedWindowRecord {
 
 export interface FixedWindowResult {
   allowed: boolean;
+  remaining: number;
+  retryAfter: number;
   record: FixedWindowRecord;
 }

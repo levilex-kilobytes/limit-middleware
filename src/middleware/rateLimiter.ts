@@ -5,12 +5,12 @@ import { RateLimiterService } from "../services/rateLimiterService";
 const service = new RateLimiterService();
 
 export function rateLimiter(options: RateLimiterOptions) {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     const key = options.keyGenerator
       ? options.keyGenerator(req)
       : req.ip || "unknown";
 
-    const result = service.checkRateLimit(key, options);
+    const result = await service.checkRateLimit(key, options);
     res.setHeader("X-RateLimit-Remaining", result.remaining.toString());
 
     if (!result.allowed) {

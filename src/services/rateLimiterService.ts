@@ -6,16 +6,14 @@ import type {
 } from "../types";
 import { fixedWindow } from "../algorithms/fixedWindow";
 import { tokenBucket } from "../algorithms/tokenBucket";
-import { MemoryStore } from "../repositories/memoryStore";
-
-const store = new MemoryStore();
+import { store } from "../config/store";
 
 export class RateLimiterService {
-  checkRateLimit(
+  async checkRateLimit(
     key: string,
     options: RateLimiterOptions,
-  ): RateLimitResult<FixedWindowRecord | TokenBucketRecord> {
-    const record = store.get(key);
+  ): Promise<RateLimitResult<FixedWindowRecord | TokenBucketRecord>> {
+    const record = await store.get(key);
 
     if (options.algorithm === "fixed-window") {
       const result = fixedWindow(
@@ -23,7 +21,7 @@ export class RateLimiterService {
         options.limit,
         options.windowMs,
       );
-      store.set(key, result.record);
+      await store.set(key, result.record);
 
       return result;
     }
@@ -34,7 +32,7 @@ export class RateLimiterService {
       options.refillRate,
     );
 
-    store.set(key, result.record);
+    await store.set(key, result.record);
 
     return result;
   }

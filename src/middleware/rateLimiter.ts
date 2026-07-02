@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { RateLimiterOptions } from "../types";
+
 import { RateLimiterService } from "../services/rateLimiterService";
 
 const service = new RateLimiterService();
@@ -11,6 +12,7 @@ export function rateLimiter(options: RateLimiterOptions) {
       : req.ip || "unknown";
 
     const result = await service.checkRateLimit(key, options);
+
     res.setHeader("X-RateLimit-Remaining", result.remaining.toString());
 
     if (!result.allowed) {

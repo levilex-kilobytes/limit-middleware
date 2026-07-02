@@ -11,7 +11,11 @@ export class RedisStore {
     return JSON.parse(value);
   }
 
-  async set(key: string, value: unknown) {
+  async set(key: string, value: any) {
     await redisClient.set(key, JSON.stringify(value));
+  }
+
+  async clear() {
+    await redisClient.flushDb();
   }
 }

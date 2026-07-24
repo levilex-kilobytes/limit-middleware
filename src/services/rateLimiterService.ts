@@ -1,22 +1,50 @@
-import type { FixedWindowResult } from "../types/index";
+import type {
+  FixedWindowRecord,
+  RateLimitResult,
+  RateLimiterOptions,
+  TokenBucketRecord,
+} from "../types";
 
 import { fixedWindow } from "../algorithms/fixedWindow";
-import { MemoryStore } from "../repositories/memoryStore";
+import { tokenBucket } from "../algorithms/tokenBucket";
+import { Mutex } from "../locks/mutex";
+import { store } from "../config/store";
 
-const store = new MemoryStore();
+const mutex = new Mutex();
 
 export class RateLimiterService {
-  checkRateLimit(
+  async checkRateLimit(
     key: string,
-    limit: number,
-    windowMs: number,
-  ): FixedWindowResult {
-    const record = store.get(key);
+    options: RateLimiterOptions,
+  ): Promise<RateLimitResult<FixedWindowRecord | TokenBucketRecord>> {
+    await mutex.lock();
 
-    const result = fixedWindow(record, limit, windowMs);
+    try {
+      const record = await store.get(key);
 
-    store.set(key, result.record);
+      if (options.algorithm === "fixed-window") {
+        const result = fixedWindow(
+          record as FixedWindowRecord | undefined,
+          options.limit,
+          options.windowMs,
+        );
 
-    return result;
+        await store.set(key, result.record);
+
+        return result;
+      }
+
+      const result = tokenBucket(
+        record as TokenBucketRecord | undefined,
+        options.capacity,
+        options.refillRate,
+      );
+
+      await store.set(key, result.record);
+
+      return result;
+    } finally {
+      mutex.unlock();
+    }
   }
 }
